@@ -1,26 +1,122 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --navy: #0b1020;
+  --indigo: #171a38;
+  --violet: #7957ff;
+  --violet-deep: #5e3be8;
+  --cyan: #39d5ff;
+  --soft-white: #f7f8fc;
+  --muted-grey: #a4abc0;
+  --ink-dark: #10152b;
+  --ink-body: #3c435c;
+  --border-light: rgba(16, 21, 43, 0.1);
+  --border-dark: rgba(247, 248, 252, 0.12);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-navy: #0b1020;
+  --color-indigo: #171a38;
+  --color-violet: #7957ff;
+  --color-cyan: #39d5ff;
+  --color-soft-white: #f7f8fc;
+  --color-muted-grey: #a4abc0;
+  --color-ink-dark: #10152b;
+  --color-ink-body: #3c435c;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--soft-white);
+  color: var(--ink-dark);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  background-color: var(--navy);
+  color: var(--soft-white);
+  font-weight: 600;
+  font-size: 0.875rem;
+  border: 2px solid var(--cyan);
+  transition: top 150ms ease-out;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Accessible focus ring across light and dark surfaces */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/* Fluid editorial display scale (max <= 2.5x min for WCAG 1.4.4 zoom) */
+.text-editorial-hero {
+  font-size: clamp(2.25rem, 1.5rem + 3.2vw, 4.5rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+
+.text-editorial-h2 {
+  font-size: clamp(1.75rem, 1.35rem + 1.8vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+
+/* Subtle dot-grid atmospheric background for dark editorial bands */
+.bg-nexus-grid {
+  background-image: radial-gradient(rgba(164, 171, 192, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Subtle light architectural grid */
+.bg-light-grid {
+  background-image:
+    linear-gradient(to right, rgba(16, 21, 43, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 21, 43, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
