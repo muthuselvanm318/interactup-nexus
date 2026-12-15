@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SITE_CONFIG } from "@/data/site-config";
-import { getServerSupabaseClient } from "@/lib/supabase-server";
+import { insertEnquiry, type EnquiryInsertInput } from "@/lib/db";
 import {
   collegePartnershipSchema,
   corporatePartnershipSchema,
@@ -19,7 +19,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Basic honeypot anti-spam check
     if (typeof body?.website === "string" && body.website.trim().length > 0) {
       return NextResponse.json(
         { ok: false, error: "Submission rejected by spam filter." },
@@ -27,17 +26,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let record: {
-      enquiry_type: string;
-      category: string;
-      full_name: string;
-      email: string;
-      phone: string | null;
-      organization_name: string | null;
-      subject: string;
-      message: string;
-      metadata: Record<string, unknown>;
-    };
+    let record: EnquiryInsertInput;
 
     if (enquiryType === "general") {
       const parsed = generalContactSchema.safeParse(body);
@@ -119,27 +108,26 @@ export async function POST(request: NextRequest) {
       };
     }
 
-    const supabase = getServerSupabaseClient();
-    if (!supabase) {
-      return NextResponse.json(
-        {
-          ok: false,
-          configured: false,
-          error:
-            "Online form storage is not yet connected to a live database in this deployment environment.",
-          fallback: {
-            whatsappDirect: SITE_CONFIG.officialChannels.whatsappDirect,
-            whatsappCommunity: SITE_CONFIG.officialChannels.whatsappCommunity,
-            phoneDisplay: SITE_CONFIG.officialChannels.phoneDisplay,
-            linkedin: SITE_CONFIG.officialChannels.linkedin,
+    const dbResult = await insertEnquiry(record);
+    if (!dbResult.ok) {
+      if (!dbResult.configured) {
+        return NextResponse.json(
+          {
+            ok: false,
+            configured: false,
+            error:
+              "Online database storage (MySQL or Supabase) is not yet configured in this environment.",
+            fallback: {
+              whatsappDirect: SITE_CONFIG.officialChannels.whatsappDirect,
+              whatsappCommunity: SITE_CONFIG.officialChannels.whatsappCommunity,
+              phoneDisplay: SITE_CONFIG.officialChannels.phoneDisplay,
+              linkedin: SITE_CONFIG.officialChannels.linkedin,
+            },
           },
-        },
-        { status: 503 }
-      );
-    }
+          { status: 503 }
+        );
+      }
 
-    const { error } = await supabase.from("enquiries").insert(record);
-    if (error) {
       return NextResponse.json(
         {
           ok: false,
@@ -159,6 +147,7 @@ export async function POST(request: NextRequest) {
       {
         ok: true,
         stored: true,
+        driver: dbResult.driver,
         message:
           "Your enquiry has been recorded securely. Our coordination team will follow up via your submitted email.",
       },

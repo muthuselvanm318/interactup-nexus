@@ -73,4 +73,6 @@ export const linkedinPostSchema = z.object({
   achievement: z.string().trim().min(10, "Describe your achievement in at least 10 characters.").max(600),
   skills: z.string().trim().min(2, "Include 1 or more skills demonstrated.").max(300),
   tone: z.enum(["Executive & Crisp", "Reflective & Humble", "High-Energy Builder", "Analytical Story"]),
+  lengthPreference: z.enum(["Concise", "Balanced", "Detailed"]).optional().default("Balanced"),
+  focusHook: z.boolean().optional().default(false),
 });

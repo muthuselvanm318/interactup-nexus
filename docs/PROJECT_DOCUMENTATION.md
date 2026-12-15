@@ -38,19 +38,21 @@ A thorough inspection of `https://www.interactup.in/` revealed a rich, authentic
 
 ## 4. Technical Architecture
 
-- **Next.js 16 App Router (TypeScript)**: Server Components by default, static prerendering (`generateStaticParams` on `/ecosystem/[slug]`), and dynamic API route handlers (`/api/enquiries`, `/api/startup-ideas`, `/api/linkedin-post`).
-- **Validation & Security**: Shared Zod schemas (`src/lib/validations.ts`) enforce both client-side React Hook Form checks and server-side validation, paired with honeypot spam checks and RLS-protected Supabase PostgreSQL tables (`supabase/schema.sql`).
+- **Next.js 16 App Router (TypeScript)**: Server Components by default, static prerendering (`generateStaticParams` on `/ecosystem/[slug]`), and dynamic API route handlers (`/api/enquiries`, `/api/startup-ideas`, `/api/linkedin-post`, `/api/opportunities`, `/api/health`).
+- **Unified Dual-Database Layer (`src/lib/db.ts`)**: Connects seamlessly to **MySQL 8.0+ (`mysql2`)** using `database/mysql_schema.sql` (for MySQL Workbench / cloud MySQL) OR **Supabase PostgreSQL** (`@supabase/supabase-js`) using `supabase/schema.sql` with RLS policies.
+- **Validation & Security**: Shared Zod schemas (`src/lib/validations.ts`) enforce both client-side React Hook Form checks and server-side validation, paired with honeypot spam checks.
 - **Graceful Degradation**:
-  - Enquiries and Startup Ideas fail honestly with HTTP `503` and direct pre-filled WhatsApp fallback if Supabase is unconfigured.
-  - LinkedIn Portfolio Builder seamlessly falls back to a tone-aware local copywriter engine if `OPENAI_API_KEY` is absent.
+  - Enquiries and Startup Ideas fail honestly with HTTP `503` and direct pre-filled WhatsApp fallback if neither MySQL nor Supabase is configured.
+  - AI LinkedIn Portfolio Studio (`/linkedin-builder`) checks `/api/health`, provides 4 one-click scenario presets, length & hook controls, and seamlessly falls back to a tone-aware local copywriter engine if `OPENAI_API_KEY` is absent.
   - Speaker Booth supports manual transcript input when browser SpeechRecognition is unavailable.
 
 ## 5. Accessibility, Performance & Testing
 
 - **Accessibility**: Semantic landmarks (`<header>`, `<nav>`, `<main>`, `<footer>`), skip-to-content link, native `<dialog>` modals, `:focus-visible` high-contrast outlines, `aria-live` status updates, explicit `<label>`/`aria-describedby` bindings, and `MotionConfig reducedMotion="user"`.
-- **QA Verification**:
+- **QA Verification & Walkthrough Deliverable**:
   - `npx tsc --noEmit` passed with 0 errors.
   - `npm run lint` passed with 0 errors and 0 warnings.
-  - `npm run build` generated all 39 static/dynamic App Router paths cleanly.
+  - `npm run build` generated all 41 static/dynamic App Router paths cleanly.
   - Headless Chrome CDP audit verified `0` console exceptions, `0` broken images, and `0` horizontal overflow across 13 core routes at both `1440×900` (Desktop) and `390×844` (Mobile).
-  - API endpoint tests confirmed Zod 400 validation, LinkedIn generation (200), and honest unconfigured Supabase fallback (503).
+  - API endpoint tests confirmed Zod 400 validation, LinkedIn generation (200), `/api/health`, `/api/opportunities`, and honest unconfigured fallback (503).
+  - Recorded 59-second H.264 walkthrough video at `docs/InteractUp_Walkthrough.mp4` covering all required routes and responsive mobile views.

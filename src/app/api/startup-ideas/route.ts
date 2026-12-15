@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SITE_CONFIG } from "@/data/site-config";
-import { getServerSupabaseClient } from "@/lib/supabase-server";
+import { insertStartupIdea } from "@/lib/db";
 import { startupIdeaSchema } from "@/lib/validations";
 
 export async function POST(request: NextRequest) {
@@ -26,25 +26,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const supabase = getServerSupabaseClient();
-    if (!supabase) {
-      return NextResponse.json(
-        {
-          ok: false,
-          configured: false,
-          error:
-            "Private database storage is not connected in this environment, so your idea was NOT saved or transmitted anywhere.",
-          fallback: {
-            whatsappDirect: SITE_CONFIG.officialChannels.whatsappDirect,
-            blueprintForm: SITE_CONFIG.verifiedForms.blueprintSyndicate,
-            phoneDisplay: SITE_CONFIG.officialChannels.phoneDisplay,
-          },
-        },
-        { status: 503 }
-      );
-    }
-
-    const { error } = await supabase.from("startup_ideas").insert({
+    const dbResult = await insertStartupIdea({
       founder_name: parsed.data.founderName,
       email: parsed.data.email,
       startup_idea: parsed.data.startupIdea,
@@ -54,7 +36,24 @@ export async function POST(request: NextRequest) {
       collaboration_requirements: parsed.data.collaborationRequirements,
     });
 
-    if (error) {
+    if (!dbResult.ok) {
+      if (!dbResult.configured) {
+        return NextResponse.json(
+          {
+            ok: false,
+            configured: false,
+            error:
+              "Private database storage (MySQL or Supabase) is not configured in this environment, so your idea was NOT saved or transmitted anywhere.",
+            fallback: {
+              whatsappDirect: SITE_CONFIG.officialChannels.whatsappDirect,
+              blueprintForm: SITE_CONFIG.verifiedForms.blueprintSyndicate,
+              phoneDisplay: SITE_CONFIG.officialChannels.phoneDisplay,
+            },
+          },
+          { status: 503 }
+        );
+      }
+
       return NextResponse.json(
         {
           ok: false,
@@ -73,6 +72,7 @@ export async function POST(request: NextRequest) {
       {
         ok: true,
         stored: true,
+        driver: dbResult.driver,
         message:
           "Your startup idea has been stored privately for internal Startup Lab review and will never be displayed publicly.",
       },

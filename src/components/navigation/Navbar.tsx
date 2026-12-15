@@ -44,7 +44,7 @@ const ECOSYSTEM_MENU_LINKS = [
   },
   {
     title: "AI LinkedIn Portfolio Builder",
-    desc: "Turn milestones into crisp, authentic LinkedIn posts",
+    desc: "Server-side OpenAI + instant preset studio for LinkedIn posts",
     href: "/linkedin-builder",
     icon: Sparkles,
   },

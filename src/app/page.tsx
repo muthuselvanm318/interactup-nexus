@@ -156,12 +156,12 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-xs text-muted-grey">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-5 text-xs text-muted-grey">
               <span>Free Public Speaking &amp; Debate Circles</span>
-              <span>•</span>
+              <span aria-hidden="true">•</span>
+              <span>AI Career &amp; Speaking Studio</span>
+              <span aria-hidden="true">•</span>
               <span>Pan-India Live Industry Projects</span>
-              <span>•</span>
-              <span>14+ Specialized Youth &amp; Founder Ecosystems</span>
             </div>
           </div>
 
@@ -365,16 +365,28 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 7. INTERACTIVE SIGNATURE LABS */}
+      {/* 7. INTERACTIVE SIGNATURE & AI LABS */}
       <section aria-labelledby="labs-heading" className="border-b border-ink-dark/10 bg-white py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 max-w-2xl">
-            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-violet-deep">
-              Interactive Tools — No Account Required
-            </p>
-            <h2 id="labs-heading" className="text-editorial-h2 mt-2 font-extrabold text-ink-dark">
-              Practice, Match &amp; Build Right Now
-            </h2>
+          <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-violet-deep">
+                AI &amp; Interactive Practice Studio — No Account Required
+              </p>
+              <h2 id="labs-heading" className="text-editorial-h2 mt-2 font-extrabold text-ink-dark">
+                Practice, Match &amp; Build With AI Assistance
+              </h2>
+              <p className="mt-3 text-base text-ink-body">
+                Test real-time speaking diagnostics, run our transparent circle matcher, or craft
+                verified LinkedIn achievement narratives powered by server-side OpenAI with instant
+                local fallback.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-ink-dark/10 bg-soft-white px-4 py-3 text-xs font-medium text-ink-dark">
+              <Sparkles className="h-4 w-4 text-violet-deep" aria-hidden="true" />
+              <span>AI LinkedIn Studio + Live Audio Booth + Mind Nutrients AI Briefs</span>
+            </div>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -384,11 +396,11 @@ export default function HomePage() {
                 <Link
                   key={lab.href}
                   href={lab.href}
-                  className="group flex flex-col justify-between rounded-2xl border border-ink-dark/12 bg-soft-white p-6 transition hover:-translate-y-0.5 hover:border-violet hover:bg-white hover:shadow-md"
+                  className="group relative flex flex-col justify-between rounded-2xl border border-ink-dark/12 bg-soft-white p-6 transition hover:-translate-y-0.5 hover:border-violet hover:bg-white hover:shadow-md"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy text-cyan">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy text-cyan transition group-hover:bg-violet group-hover:text-soft-white">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </div>
                       <span className="rounded-full bg-violet/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-violet-deep">

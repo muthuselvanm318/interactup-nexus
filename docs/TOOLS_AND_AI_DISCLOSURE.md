@@ -17,12 +17,14 @@ Prepared for the **InteractUp NEXUS National Hackathon (Round 1 Submission)**.
 - `lucide-react` — Crisp UI iconography
 - `react-hook-form` & `@hookform/resolvers` — Performant form state management
 - `zod` — Shared client + server schema validation
+- `mysql2` — Parameterized connection pool for MySQL 8.0+ / MySQL Workbench connectivity
 - `@supabase/supabase-js` — Server-side PostgreSQL persistence client
 - `openai` — Official server-side SDK for optional LinkedIn post generation
 
 ## 4. Design & Media Sourcing
 - Custom responsive UI system designed directly in code using Tailwind CSS v4 tokens (`#0B1020`, `#171A38`, `#7957FF`, `#39D5FF`, `#F7F8FC`, `#A4ABC0`).
 - Official InteractUp brand emblem (`logo.png`) and authentic published initiative/event visuals mirrored from `https://www.interactup.in/` into `public/images/interactup/`.
+- Walkthrough video (`docs/InteractUp_Walkthrough.mp4`) recorded from live headless Chrome interactions and encoded to H.264 MP4 using native macOS AVFoundation.
 
 ## 5. AI Coding Tools & AI Services
 - **AI Coding Assistant**: Antigravity AI coding agent (used for codebase exploration of the legacy `interactup.in` site, full-stack Next.js architecture planning, component implementation, TypeScript/ESLint refactoring, automated headless Chrome QA auditing, and technical documentation drafting).

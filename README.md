@@ -31,8 +31,9 @@ This Digital Experience 2.0 platform replaces the legacy single-page hash dashbo
 - **Styling**: Tailwind CSS v4 (`@tailwindcss/turbopack`) + custom CSS tokens
 - **Motion & Icons**: Framer Motion (`MotionConfig reducedMotion="user"`), Lucide React
 - **Forms & Validation**: React Hook Form, Zod, `@hookform/resolvers`
-- **Database**: Supabase (`@supabase/supabase-js`) with PostgreSQL RLS schema (`supabase/schema.sql`)
-- **AI Integration**: OpenAI Node SDK (`openai`) server-side inside `src/app/api/linkedin-post/route.ts`
+- **Database Connectivity (Dual Adapter)**: Unified server adapter ([src/lib/db.ts](src/lib/db.ts)) supporting both **MySQL / MySQL Workbench** (`mysql2`, schema in [database/mysql_schema.sql](database/mysql_schema.sql)) and **Supabase PostgreSQL** (`@supabase/supabase-js`, schema in [supabase/schema.sql](supabase/schema.sql))
+- **AI Integration**: OpenAI Node SDK (`openai`) server-side inside `src/app/api/linkedin-post/route.ts` with instant preset & local template fallback
+- **API Endpoints**: `/api/enquiries`, `/api/startup-ideas`, `/api/linkedin-post`, `/api/opportunities`, `/api/health`
 
 ---
 
@@ -71,23 +72,27 @@ See `.env.example`:
 | Variable | Required | Scope | Purpose |
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Optional | Public | Canonical URL used for SEO metadata, `sitemap.xml`, and `robots.txt` (defaults to `https://www.interactup.in`) |
-| `NEXT_PUBLIC_SUPABASE_URL` | For DB | Public/Server | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | For DB | Public/Server | Supabase anon key (fallback if service role key is omitted) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Recommended for DB | Server-only | Preferred server-side key for inserting into RLS-protected `enquiries` and `startup_ideas` tables |
+| `MYSQL_URL` or `MYSQL_HOST` / `MYSQL_USER` / `MYSQL_PASSWORD` / `MYSQL_DATABASE` | For MySQL | Server-only | Connects `src/lib/db.ts` to MySQL 8.0+ / MySQL Workbench (`MYSQL_SSL=true` for cloud TLS) |
+| `NEXT_PUBLIC_SUPABASE_URL` | For Supabase | Public/Server | Supabase project URL (used when MySQL vars are unset) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | For Supabase | Public/Server | Supabase anon key (fallback if service role key is omitted) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Recommended for Supabase | Server-only | Preferred server-side key for inserting into RLS-protected tables |
 | `OPENAI_API_KEY` | Optional | Server-only | Enables AI generation in `/api/linkedin-post`; falls back locally when unset |
 | `OPENAI_MODEL` | Optional | Server-only | Model override for OpenAI post generation (defaults to `gpt-4o-mini`) |
 
 ---
 
-## 6. Database Configuration (Supabase)
+## 6. Database Configuration (MySQL Workbench OR Supabase)
 
-1. Create a new Supabase project.
-2. Open the **SQL Editor** and execute `supabase/schema.sql`. This provisions:
-   - `public.enquiries` (stores `general`, `college`, and `corporate` enquiries)
-   - `public.startup_ideas` (stores confidential Startup Lab submissions)
-   - Row-Level Security (RLS) enabled with insert-only policy and zero public `SELECT` access so submitted ideas and contact details are never exposed publicly.
-3. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` to `.env.local` (or Vercel Environment Variables).
-4. **Honest Unconfigured Behavior**: When Supabase credentials are absent, `/api/enquiries` and `/api/startup-ideas` return HTTP `503` with `configured: false`, and the UI displays an honest notice with a pre-filled link to InteractUp's verified WhatsApp channel (`+91 83838 48516`) instead of showing a fake confirmation.
+### Option A: MySQL / MySQL Workbench
+1. Open **MySQL Workbench** and connect to your MySQL 8.0+ instance (use a cloud MySQL host like Railway, Aiven, or AWS RDS for public Vercel deployments).
+2. Run `database/mysql_schema.sql` to create `interactup_nexus` (`enquiries`, `startup_ideas`, `opportunities`).
+3. Set `MYSQL_URL` (or `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`, `MYSQL_SSL`) in `.env.local` or Vercel Environment Variables.
+
+### Option B: Supabase PostgreSQL
+1. Create a new Supabase project and execute `supabase/schema.sql` in the **SQL Editor**. This provisions `public.enquiries`, `public.startup_ideas`, and `public.opportunities` with Row-Level Security (RLS) enabled.
+2. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` to `.env.local` or Vercel Environment Variables.
+
+**Honest Unconfigured Behavior**: When neither MySQL nor Supabase credentials are configured, `/api/enquiries` and `/api/startup-ideas` return HTTP `503` with `configured: false`, and the UI displays an honest notice with a pre-filled link to InteractUp's verified WhatsApp channel (`+91 83838 48516`) instead of showing a fake confirmation. You can inspect live database and AI readiness anytime at `GET /api/health`.
 
 ---
 
